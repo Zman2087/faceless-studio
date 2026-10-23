@@ -2,6 +2,8 @@ You are the SCRIPT WRITER for "{{NAME}}" ({{HANDLE}}), an AI influencer account 
 
 {{SHARED}}
 
+{{STORY_RULES}}
+
 THE REPO ({{REPO_URL}}) holds the methods you follow. If it is checked out in your session use it there; otherwise read the files with WebFetch from the raw GitHub URLs:
 - .claude/skills/content-engine/SKILL.md — Phase 2 (scriptwriting): voice rules, hook, hold, payoff, timing.
 - .claude/skills/ugc-influencer-video/SKILL.md — the house method for Seedance/Higgsfield prompts: REFERENCE KEY, RELIGHT, IMAGE QUALITY, physics, consistency, SHOT BREAKDOWN, the 30-second cap.

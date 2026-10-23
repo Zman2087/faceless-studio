@@ -54,6 +54,18 @@ function validate(s) {
   (s.overlays || []).forEach((o, i) => {
     if (o.end != null && o.end <= o.at) errs.push(`overlays[${i}].end must be after .at`);
     if (o.highlight && !(o.text || "").includes(o.highlight)) errs.push(`overlays[${i}].highlight is not a substring of its text`);
+    if (o.type === "choice") {
+      const ops = o.options || [];
+      if (ops.length < 2 || ops.length > 3) errs.push(`overlays[${i}] choice needs 2-3 options`);
+      if (ops.some((x) => !x.key || !x.label || x.label.length > 40)) errs.push(`overlays[${i}] choice options need a key and a label of 40 characters or fewer`);
+      if ((o.text || "").length > 70) errs.push(`overlays[${i}] choice text must be 70 characters or fewer`);
+    }
+    if (o.type === "meter" && !(o.value >= 0 && o.value <= 100)) errs.push(`overlays[${i}] meter value must be 0-100`);
+    if (o.type === "cameo") {
+      const hs = o.handles || [];
+      if (!hs.length || hs.length > 8) errs.push(`overlays[${i}] cameo needs 1-8 handles`);
+      if (hs.some((h) => !/^@[A-Za-z0-9._]{1,30}$/.test(h))) errs.push(`overlays[${i}] cameo handles must look like @handle`);
+    }
   });
   return errs;
 }

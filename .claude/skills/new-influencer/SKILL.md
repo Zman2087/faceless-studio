@@ -32,7 +32,7 @@ Ask these in ONE message (use AskUserQuestion for the multiple-choice ones if av
 2. **Who are they?** name, age, vibe in one line. Encourage a *character* (funny, specific, a point of view) over a fake expert — a niche that implies credentials the owner doesn't have (doctor, financial adviser, wedding planner) is risky and gets flagged.
 3. **How do they sound?** e.g. dry and deadpan / warm and motherly / chaotic Gen-Z.
 4. **Where do we see them?** one main location.
-5. **Format**: talking to camera (recommended), interview (answering an off-camera question), silent b-roll with text on screen, or faceless explainers (no character on screen, coded animation).
+5. **Format**: talking to camera (recommended), interview (answering an off-camera question), silent b-roll with text on screen, faceless explainers (no character on screen, coded animation), or an **interactive story series** (viewers vote A/B/C in the comments on what happens next; see "Story series" below).
 6. **Script approval**: should scripts wait for your OK before anything is generated (`approval_mode: "owner"`), or run fully automatic?
 7. **Budget**: Higgsfield credits per month they're happy to spend (default 2,000) and posts per week (default 5).
 
@@ -55,6 +55,12 @@ Follow `.claude/skills/charsheet-soul/SKILL.md` exactly (two-pass pipeline):
 5. Write every job id / media URL / voice id into `settings.json` (`character.face_anchor`, `character.sheet`, `character.location_stills[0]`, `voice`), and the final identity anchors into `character.anchors` and `character.md`.
 
 If Higgsfield isn't connected yet, write the prompts into `influencers/<slug>/prompts.md`, tell the owner, and continue — the agents will stop at their gates until the sheet exists.
+
+## Story series (format "story") — replaces Steps 2-3
+1. Settings: `format: "story"`, a `story` block (title, premise, pov, tone, look, cast, locations, stakes, canon [], season, position, vote, cameo). Copy the shape from `docs/STORY-SERIES.md`.
+2. **Write the whole season as a branching map** in `influencers/<slug>/story-map.json` (same schema as the docs example): 20-35 nodes, 2-3 options each, two stakes that pull every path to an ending, 6-10 endings split between got_away and caught, a `pressure` per part and a `max_parts` cap. Run `node scripts/story-map-check.mjs influencers/<slug>/story-map.json` and fix until it says MAP OK with no warnings; aim for a roughly even got-away/caught split and a 4-11 part range. Show the owner the readable map (publish `tracker/story-map.html` with the map inlined, see the docs) before generating anything.
+3. Look: one character sheet per cast member and one still per location (charsheet-soul), all in `story.look`. Voice: one narrator.
+4. In Step 4 also write the map to the tracker as `story/map` (the full JSON) and create the empty `cameos` collection. Step 5 renders the Showrunner instead of the Planner automatically.
 
 ## Step 4 — The tracker (studio page)
 

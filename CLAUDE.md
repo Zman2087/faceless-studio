@@ -25,11 +25,13 @@ If setup hasn't been run (`remotion/node_modules` missing), run `./setup.sh --no
 | `tracker/tracker.html` | the studio page; publish as an Artifact with `{"db":{},"user":{}}` |
 | `influencers/<slug>/settings.json` | the character + rules; seeded into the tracker as `settings/channel` |
 | `remotion/` | the render engine — spec format in `remotion/SPEC.md`, CLI `node remotion/render.mjs` |
-| `scripts/` | `new-influencer.mjs`, `render-agents.mjs`, `doctor.mjs`, `package-skills.sh` |
+| `agents/templates/7-showrunner.md` | story series only: closes votes, follows the story map, places cameos |
+| `tracker/story-map.html` | readable + playable story map page (`scripts/build-story-map.mjs`) |
+| `scripts/` | `new-influencer.mjs`, `render-agents.mjs`, `story-map-check.mjs`, `build-story-map.mjs`, `doctor.mjs`, `package-skills.sh` |
 
 ## Pipeline (tracker statuses)
 planned → scripted → (needs_rewrite ↺) → [awaiting_owner if approval_mode is "owner"] → approved →
-producing → produced → ready → posted. `shelved` and `failed` are side exits. The owner can pause all
+producing → produced → ready → posted. Story series add a vote on each posted part (`vote.counts`, closed by the Showrunner) and a `cameos` collection. `shelved` and `failed` are side exits. The owner can pause all
 agents from the tracker.
 
 ## Rules

@@ -60,7 +60,11 @@ export type Shot = TitleShot | NumberShot | BarsShot | ListShot | TimelineShot |
 export type Overlay = {
   at: number;
   end?: number;
-  type: "textover" | "stamp" | "headline" | "lowerthird";
+  type: "textover" | "stamp" | "headline" | "lowerthird" | "titlecard" | "choice" | "cameo" | "meter";
+  value?: number; // meter: 0-100 now
+  from?: number; // meter: value at the end of last episode
+  options?: { key: string; label: string }[]; // choice: the A/B options
+  handles?: string[]; // cameo: buyer handles shown in-world
   text: string;
   highlight?: string;
   sub?: string;

@@ -5,7 +5,7 @@
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "render": "node render.mjs",
-    "test": "bash examples/make-test-assets.sh && node render.mjs examples/explainer.json out/explainer.mp4 --preview out/explainer.jpg && node render.mjs examples/talking-clip.json out/talking-clip.mp4 --preview out/talking-clip.jpg"
+    "test": "bash examples/make-test-assets.sh && node render.mjs examples/explainer.json out/explainer.mp4 --preview out/explainer.jpg && node render.mjs examples/talking-clip.json out/talking-clip.mp4 --preview out/talking-clip.jpg && node render.mjs examples/story-episode.json out/story-episode.mp4 --preview out/story-episode.jpg"
   },
   "dependencies": {
     "@fontsource/montserrat": "^5.3.0",

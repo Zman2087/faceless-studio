@@ -55,6 +55,10 @@ at 0 s (shot 0 + any overlay with `at: 0`) is drawn fully, with no fade-in: put 
 | `textover` | `text`, `y` | white TikTok-style text box (silent b-roll) |
 | `lowerthird` | `text`, `sub`, `color`, `y` | name/CTA tag bottom left |
 | `stamp` | `text` ≤ 7 chars, `color`, `y` | rotated rubber-stamp number |
+| `titlecard` | `text` (lines split with a pipe character; line 2 in the accent colour), `sub` (e.g. "Part 3"), `y` | the series' recurring thumbnail title — use it at `at: 0` |
+| `choice` | `text` (≤ 70 chars), `options[{key, label ≤ 40}]` (2-3), `sub` (e.g. "Comment A or B") | the end-of-episode vote card; captions hide while it's up |
+| `cameo` | `text` (what the list is, in-world), `handles[]` (1-8, `@handle`) | paid cameo handles shown as part of the scene (a witness list, a contacts screen) |
+| `meter` | `text` (label), `from`, `value` (0-100), `color` | a stake carried across episodes (SUSPICION 62% ▲42) |
 
 ## Tools
 
@@ -64,5 +68,6 @@ at 0 s (shot 0 + any overlay with `at: 0`) is drawn fully, with no fade-in: put 
 
 ## Examples
 
-`examples/explainer.json` (faceless 10 s block) and `examples/talking-clip.json` (an AI clip with a
-hook headline, captions and a follow CTA). `npm test` renders both with stand-in media.
+`examples/explainer.json` (faceless 10 s block), `examples/talking-clip.json` (an AI clip with a hook
+headline, captions and a follow CTA) and `examples/story-episode.json` (an interactive story part: title
+card, suspicion meter, cameo list, A/B vote card). `npm test` renders all three with stand-in media.

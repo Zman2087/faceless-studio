@@ -8,10 +8,11 @@ import { ShotView, Headline, StampMark } from "./shots/Shots";
 const resolve = (src: string) => (/^(https?:|data:)/.test(src) ? src : staticFile(src));
 
 // Burned-in captions: groups words into short chunks, current word in the accent colour.
-const Captions: React.FC<{ words: Word[]; t: Theme; per: number; y: number; upper: boolean }> = ({ words, t, per, y, upper }) => {
+const Captions: React.FC<{ words: Word[]; t: Theme; per: number; y: number; upper: boolean; hide?: [number, number][] }> = ({ words, t, per, y, upper, hide = [] }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const now = f / fps;
+  if (hide.some(([a, b]) => now >= a && now < b)) return null; // the vote card speaks for itself
   const clean = words.filter((w) => w.e > w.s && w.w.trim() && !/^\[.*\]$/.test(w.w.trim()));
   const chunks: Word[][] = [];
   let cur: Word[] = [];
@@ -54,6 +55,70 @@ const OverlayView: React.FC<{ o: Overlay; t: Theme }> = ({ o, t }) => {
         {o.sub && <div style={{ display: "table", marginTop: 10, background: "rgba(0,0,0,.65)", color: "#fff", fontFamily: t.font, fontWeight: 600, fontSize: 38, padding: "10px 22px", borderRadius: 12 }}>{o.sub}</div>}
       </div>
     );
+  if (o.type === "titlecard") {
+    // The recurring series title (the thumbnail look): huge stacked caps, one line in the accent colour, a part pill.
+    const lines = o.text.split("|").map((x) => x.trim());
+    return (
+      <div style={{ position: "absolute", left: 50, right: 50, top: o.y ?? 150, textAlign: "center", transform: `scale(${0.85 + 0.15 * p})`, opacity: p }}>
+        {lines.map((l, i) => (
+          <div key={i} style={{ fontFamily: t.font, fontWeight: 900, fontSize: i === 1 ? 150 : 104, lineHeight: 1.0, letterSpacing: -2, textTransform: "uppercase",
+            color: l === o.highlight || i === 1 ? t.accent : t.text, WebkitTextStroke: "5px rgba(0,0,0,.85)", paintOrder: "stroke fill", textShadow: "0 10px 30px rgba(0,0,0,.6)" }}>{l}</div>
+        ))}
+        {o.sub && <div style={{ display: "inline-block", marginTop: 26, background: t.accent, color: onAccent(t.accent), fontFamily: t.font, fontWeight: 900, fontSize: 56, padding: "8px 30px", borderRadius: 14, transform: "rotate(-3deg)", textTransform: "uppercase" }}>{o.sub}</div>}
+      </div>
+    );
+  }
+  if (o.type === "choice") {
+    // End-of-episode vote card. text = the dilemma, options = [{key:"A", label}, {key:"B", label}], sub = the call to comment.
+    const opts = o.options || [];
+    return (
+      <AbsoluteFill style={{ background: `rgba(0,0,0,${0.72 * p})`, alignItems: "center", justifyContent: "center", padding: "0 70px" }}>
+        <div style={{ fontFamily: "monospace", fontSize: 36, letterSpacing: 8, color: t.accent, marginBottom: 30, opacity: p }}>YOU DECIDE</div>
+        <div style={{ fontFamily: t.font, fontWeight: 900, fontSize: 82, lineHeight: 1.1, color: t.text, textAlign: "center", marginBottom: 60, opacity: p }}>{o.text}</div>
+        {opts.map((op, i) => {
+          const q = spring({ frame: f - (0.35 + i * 0.25) * fps, fps, config: { damping: 13 } });
+          const c = i === 0 ? t.accent : t.danger;
+          return (
+            <div key={i} style={{ width: "100%", display: "flex", alignItems: "center", gap: 30, background: "rgba(255,255,255,.08)", border: `5px solid ${c}`, borderRadius: 26, padding: "26px 34px", marginBottom: 34, opacity: q, transform: `translateX(${(1 - q) * (i ? 120 : -120)}px)` }}>
+              <div style={{ minWidth: 110, height: 110, borderRadius: 22, background: c, color: onAccent(c), fontFamily: t.font, fontWeight: 900, fontSize: 78, display: "flex", alignItems: "center", justifyContent: "center" }}>{op.key}</div>
+              <div style={{ fontFamily: t.font, fontWeight: 800, fontSize: 58, color: t.text, lineHeight: 1.15 }}>{op.label}</div>
+            </div>
+          );
+        })}
+        {o.sub && <div style={{ marginTop: 30, fontFamily: t.font, fontWeight: 800, fontSize: 52, color: t.text, opacity: interpolate(f, [0.9 * fps, 1.2 * fps], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }}>{o.sub}</div>}
+      </AbsoluteFill>
+    );
+  }
+  if (o.type === "cameo") {
+    // Paid cameo handles shown in-world (a witness list, a contacts screen, a credits roll). label = what the list is.
+    const hs = o.handles || [];
+    return (
+      <div style={{ position: "absolute", right: 50, top: o.y ?? 380, width: 560, background: "rgba(10,10,12,.82)", border: `3px solid ${t.accent}`, borderRadius: 18, padding: "24px 28px", opacity: p, transform: `translateY(${(1 - p) * 40}px)` }}>
+        <div style={{ fontFamily: "monospace", fontSize: 26, letterSpacing: 4, color: t.accent, marginBottom: 14, textTransform: "uppercase" }}>{o.text}</div>
+        {hs.map((h, i) => {
+          const on = f > (0.3 + i * 0.22) * fps;
+          return <div key={i} style={{ fontFamily: "monospace", fontSize: 38, color: "#fff", lineHeight: 1.45, opacity: on ? 1 : 0 }}>{String(i + 1).padStart(2, "0")}  {h}</div>;
+        })}
+      </div>
+    );
+  }
+  if (o.type === "meter") {
+    // A running stake carried across episodes (e.g. SUSPICION 62%): animates from `from` to `value`.
+    const v0 = o.from ?? 0, v1 = o.value ?? 0;
+    const k = interpolate(f, [0.2 * fps, 1.4 * fps], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: (x) => 1 - Math.pow(1 - x, 3) });
+    const v = v0 + (v1 - v0) * k;
+    const c = tone(t, o.color ?? "danger");
+    return (
+      <div style={{ position: "absolute", left: 60, right: 60, top: o.y ?? 1560, opacity: p }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontFamily: "monospace", fontSize: 34, letterSpacing: 4, color: "#fff", marginBottom: 12, textShadow: "0 2px 8px #000" }}>
+          <span>{o.text.toUpperCase()}</span><span style={{ color: c, fontWeight: 700 }}>{Math.round(v)}%{v1 > v0 && k > 0.95 ? `  ▲${Math.round(v1 - v0)}` : ""}</span>
+        </div>
+        <div style={{ height: 30, background: "rgba(255,255,255,.15)", borderRadius: 15, overflow: "hidden", border: "2px solid rgba(255,255,255,.25)" }}>
+          <div style={{ width: `${Math.max(0, Math.min(100, v))}%`, height: "100%", background: c, borderRadius: 15 }} />
+        </div>
+      </div>
+    );
+  }
   // textover: the TikTok-style text box used on silent b-roll
   return (
     <div style={{ position: "absolute", left: 70, right: 70, top: o.y ?? 300, display: "flex", justifyContent: "center", opacity: p }}>
@@ -89,7 +154,8 @@ export const Video: React.FC<Spec> = (spec) => {
         const to = Math.round((o.end ?? spec.duration) * fps);
         return to > from ? <Sequence key={"o" + i} from={from} durationInFrames={to - from} name={`overlay ${o.type}`}><OverlayView o={o} t={t} /></Sequence> : null;
       })}
-      {cap.enabled && spec.words && spec.words.length > 0 && <Captions words={spec.words} t={t} per={cap.words_per_chunk!} y={cap.y!} upper={cap.case === "upper"} />}
+      {cap.enabled && spec.words && spec.words.length > 0 && <Captions words={spec.words} t={t} per={cap.words_per_chunk!} y={cap.y!} upper={cap.case === "upper"}
+        hide={(spec.overlays || []).filter((o) => o.type === "choice").map((o) => [o.at, o.end ?? spec.duration] as [number, number])} />}
       {spec.watermark && <div style={{ position: "absolute", right: 40, top: 60, fontFamily: t.font, fontWeight: 700, fontSize: 30, color: "rgba(255,255,255,.7)" }}>{spec.watermark}</div>}
       {spec.ai_label !== false && <div style={{ position: "absolute", left: 40, top: 60, fontFamily: "monospace", fontSize: 22, color: "rgba(255,255,255,.55)" }}>AI-generated</div>}
       {spec.audio && <Audio src={resolve(spec.audio)} volume={spec.audio_volume ?? 1} />}
