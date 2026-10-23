@@ -1,0 +1,20 @@
+node_modules/
+remotion/out/
+remotion/public/_job/
+remotion/examples/assets/
+dist/
+.vendor/
+.DS_Store
+*.log
+# third-party skills are downloaded by setup.sh, not committed
+.claude/skills/remotion-*/
+.claude/skills/animated-video/
+.claude/skills/video-edit/
+.claude/skills/video-script/
+.claude/skills/asset-library/
+# personal settings
+.claude/settings.local.json
+# your own characters stay out of git by default (remove this line to commit them)
+influencers/*/
+!influencers/_template/
+influencers/answers-*.json
